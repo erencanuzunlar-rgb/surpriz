@@ -41,8 +41,8 @@ dt{color:#d9aeb0} dd{margin:0;text-align:right;color:#fff;font-variant-numeric:t
 .bas{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end;margin-bottom:20px}
 #galeri button{color:#3a0c1c;border-color:#b98a8c}#galeri button:hover{border-color:#3a0c1c}
 #serit{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
-figure{margin:0;flex:0 0 min(100%,960px);scroll-snap-align:start}
-figure img{display:block;width:100%;height:clamp(230px,46vw,480px);object-fit:cover;border-radius:6px}
+figure{--y:clamp(300px,64vh,580px);margin:0;flex:0 0 min(100%,calc(var(--y)*var(--o)));scroll-snap-align:start}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--o);border-radius:6px}
 figcaption{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-top:12px}
 #olcu{background:var(--koyu)}#olcu .iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,60px);margin-top:22px}
 h3{font:600 19px/1.3 Figtree,sans-serif;color:var(--altin);margin:0 0 12px}
@@ -119,7 +119,7 @@ const YUZUK=[
  {ad:'Oval, çiçek kümeli',m:'oval',o:'elmas',y:'elmas',a:'pembe',b:'k5.jpg'}];
 const MODEL={markiz:{ad:'Birbirine dolanan iki dal ve taşlı yapraklar',kr:{elmas:'0,45',safir:'0,51',zumrut:'0,35'},yan:{elmas:'6 elmas, 0,14 karat',zumrut:'6 zümrüt, 0,11 karat'},g:'2,9 / 3,4 g',bic:'markiz 8 × 4 mm'},
  oval:{ad:'Dört tırnaklı oval taş, iki yanda çiçek gibi dizilmiş taşlar',kr:{elmas:'0,69',safir:'0,78',zumrut:'0,53'},yan:{elmas:'10 elmas, 0,27 karat'},g:'2,7 / 3,2 g',bic:'oval 7 × 5 mm'}};
-const RENDER=[{b:'safir-zumrut-yakin.jpg',t:'Safir orta taş, zümrüt yapraklar',i:2},{b:'oval-elmas.jpg',t:'Oval elmas, pembe altın',i:4},{b:'dortlu.jpg',t:'Dört markiz seçenek yan yana',i:0},{b:'oval-uc.jpg',t:'Oval modelin elmas, safir ve zümrüt hali',i:4,o:'safir'}];
+const RENDER=[{b:'safir-zumrut-yakin.jpg',w:1800/892,t:'Safir orta taş, zümrüt yapraklar',i:2},{b:'oval-elmas.jpg',w:1800/1350,t:'Oval elmas, pembe altın',i:4},{b:'dortlu.jpg',w:1207/598,t:'Dört markiz seçenek yan yana',i:0},{b:'oval-uc.jpg',w:1900/855,t:'Oval modelin elmas, safir ve zümrüt hali',i:4,o:'safir'}];
 const BAK={egik:['Eğik',[.32,-.62,.74]],ust:['Üstten',[0,-.04,1]],on:['Önden',[0,-1,.12]],yan:['Yandan',[1,-.18,.25]]};
 let d={i:2,o:'safir',a:'sari',h:'bitmis',don:!matchMedia('(prefers-reduced-motion:reduce)').matches};
 try{const e=JSON.parse(localStorage.getItem('yuzuk')||'null');if(e&&YUZUK[e.i]&&TAS[e.o]&&ALTIN[e.a])Object.assign(d,{i:e.i,o:e.o,a:e.a})}catch{}
@@ -138,8 +138,8 @@ function arayuz(){
   $('gor').innerHTML=Object.entries(BAK).map(([k,b])=>`<button data-k="${k}">${b[0]}</button>`).join('')+dugme('don','Kendi dönsün',d.don);
   try{localStorage.setItem('yuzuk',JSON.stringify({i:d.i,o:d.o,a:d.a}))}catch{}
 }
-$('serit').innerHTML=RENDER.map((r,n)=>`<figure><img src="img/${r.b}" alt="${r.t}" loading="${n?'lazy':'eager'}"><figcaption><span>${r.t}</span><button data-k="${n}">3B olarak döndür</button></figcaption></figure>`).join('');
-const kay=y=>{const s=$('serit'),w=s.firstElementChild.offsetWidth+16;s.scrollTo({left:(Math.round(s.scrollLeft/w)+y)*w,behavior:'smooth'})};
+$('serit').innerHTML=RENDER.map((r,n)=>`<figure style="--o:${r.w}"><img src="img/${r.b}" alt="${r.t}" loading="${n?'lazy':'eager'}"><figcaption><span>${r.t}</span><button data-k="${n}">3B olarak döndür</button></figcaption></figure>`).join('');
+const kay=y=>{const s=$('serit'),f=[...s.children],x=f.map(q=>q.offsetLeft-f[0].offsetLeft);let n=0;x.forEach((q,i)=>{if(Math.abs(q-s.scrollLeft)<Math.abs(x[n]-s.scrollLeft))n=i});if(y>0&&s.scrollLeft+s.clientWidth>=s.scrollWidth-4)return;s.scrollTo({left:x[Math.max(0,Math.min(f.length-1,n+y))],behavior:'smooth'})};
 $('onceki').onclick=()=>kay(-1);$('sonraki').onclick=()=>kay(1);
 $('serit').onkeydown=e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();kay(e.key=='ArrowLeft'?-1:1)}};
 arayuz();
