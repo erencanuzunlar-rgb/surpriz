@@ -20,10 +20,10 @@ p{margin:0;max-width:66ch}
 .ic{max-width:1240px;margin:auto}
 #vitrin{background:radial-gradient(ellipse at 38% 42%,#7c2741 0,#4c1126 46%,var(--koyu) 100%);padding-block:22px 28px}
 #sahne{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:clamp(18px,3vw,44px);align-items:stretch}
-#tuval{position:relative;height:clamp(340px,66vh,680px);touch-action:none;cursor:grab;outline-offset:4px}
-#tuval:active{cursor:grabbing} #tuval canvas{display:block;width:100%;height:100%}
+#tuval{position:relative;height:clamp(340px,66vh,680px);cursor:grab;outline-offset:4px}
+#tuval:active{cursor:grabbing} #tuval canvas{display:block;width:100%;height:100%;touch-action:none}
 #bilgi{position:absolute;inset:auto 0 50%;text-align:center;pointer-events:none}
-#gor{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#gor{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}#gor button{pointer-events:auto;background:#3b0c1dcc}#gor button[aria-pressed=true]{background:var(--gul)}
 #yan{display:flex;flex-direction:column;gap:18px;justify-content:center}
 button{font:500 15px/1.2 inherit;font-family:inherit;color:var(--gul);background:none;border:1px solid var(--cizgi);border-radius:22px;min-height:44px;padding:8px 15px;cursor:pointer}
 button:hover{border-color:var(--gul)} button[aria-pressed=true]{background:var(--gul);color:var(--koyu);border-color:var(--gul)}
@@ -148,7 +148,7 @@ let ciz=()=>{},bakis=()=>{};
 const tikla=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){f(b.dataset.k);const k=b.dataset.k;arayuz();ciz();$(id).querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})}});
 const yuzukSec=(i,o)=>{const y=YUZUK[i];d.i=i;d.o=o||y.o;d.a=y.a;d.h='bitmis'};
 tikla('tasSec',k=>{d.o=k;d.h='bitmis'});tikla('altinSec',k=>d.a=k);tikla('halSec',k=>d.h=k);tikla('secim',k=>yuzukSec(+k));
-tikla('gor',k=>{if(k=='don')d.don=!d.don;else{d.don=false;bakis(k)}});
+tikla('gor',k=>{if(k=='don'){d.don=!d.don;if(d.don)bakis('')}else{d.don=false;bakis(k)}});
 $('serit').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const r=RENDER[b.dataset.k];yuzukSec(r.i,r.o);arayuz();ciz();$('vitrin').scrollIntoView({behavior:'smooth'})}});
 
 try{
@@ -156,7 +156,7 @@ try{
   const T=THREE,kutu=$('tuval'),R=new T.WebGLRenderer({antialias:true,alpha:true});
   R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;kutu.prepend(R.domElement);
   const S=new T.Scene(),K=new T.PerspectiveCamera(26,1,1,400);K.up.set(0,0,1);
-  const C=new T.OrbitControls(K,kutu);C.enableDamping=true;C.enablePan=false;C.minDistance=22;C.maxDistance=110;C.target.set(0,0,1);
+  const C=new T.OrbitControls(K,R.domElement);C.enableDamping=true;C.enablePan=false;C.minDistance=22;C.maxDistance=110;C.target.set(0,0,1);
   // Stüdyo ışığı: yumuşak ışık kutuları olan küresel görüntü
   const eW=512,eH=256,E=new Float32Array(eW*eH*4),KT=[[.3,-.4,.86,.42,9],[-.85,-.35,.35,.30,6],[.9,-.1,.3,.22,5],[0,.8,.55,.35,4],[-.2,-.95,.1,.16,5],[.55,.5,-.6,.3,1.6],[-.5,.2,.85,.13,12]];
   for(let j=0;j<eH;j++)for(let i=0;i<eW;i++){const f=(i/eW-.5)*2*Math.PI,t=(j/eH-.5)*Math.PI,x=Math.cos(t)*Math.cos(f),y=Math.cos(t)*Math.sin(f),z=Math.sin(t);
@@ -198,14 +198,14 @@ try{
     g.t.forEach((q,i)=>{q.visible=!dk;const s=TAS[i?y.y:d.o],u=q.material.uniforms;u.k.value=s.k;u.dg.value=s.d;const c=i?2.4:1;u.em.value.set(s.em[0]*c,s.em[1]*c,s.em[2]*c)});
     metal.color.set(ALTIN[d.a].r).convertSRGBToLinear();metal.roughness=dk?.3:.13;C.autoRotate=d.don};
   let hedef=null;const uzak=()=>Math.max(56,56*1.25/Math.max(.6,Math.min(1.25,K.aspect)));
-  bakis=k=>{hedef=new T.Vector3(...BAK[k][1]).normalize().multiplyScalar(uzak()).add(C.target)};
-  C.autoRotateSpeed=1.6;C.addEventListener('start',()=>{hedef=null;if(d.don){d.don=false;C.autoRotate=false;const b=$('gor').querySelector('[data-k=don]');b&&b.setAttribute('aria-pressed',false)}});
+  bakis=k=>{if(!k){const v=K.position.clone().sub(C.target).normalize();if(Math.abs(v.z)>.86)hedef=new T.Vector3(...BAK.egik[1]).normalize().multiplyScalar(uzak()).add(C.target);return}hedef=new T.Vector3(...BAK[k][1]).normalize().multiplyScalar(uzak()).add(C.target)};
+  C.autoRotateSpeed=1.6;kutu.konum=()=>K.position.toArray().map(v=>+v.toFixed(1));C.addEventListener('start',()=>{hedef=null;if(d.don){d.don=false;C.autoRotate=false;const b=$('gor').querySelector('[data-k=don]');b&&b.setAttribute('aria-pressed',false)}});
   kutu.addEventListener('keydown',e=>{if(e.target!=kutu)return;const v=K.position.clone().sub(C.target),s=new T.Spherical().setFromVector3(new T.Vector3(v.x,v.z,-v.y));const a={ArrowLeft:()=>s.theta-=.15,ArrowRight:()=>s.theta+=.15,ArrowUp:()=>s.phi-=.12,ArrowDown:()=>s.phi+=.12,'+':()=>s.radius/=1.12,'-':()=>s.radius*=1.12}[e.key];if(!a)return;e.preventDefault();a();s.phi=Math.min(3.05,Math.max(.09,s.phi));s.radius=Math.min(110,Math.max(22,s.radius));const u=new T.Vector3().setFromSpherical(s);hedef=new T.Vector3(u.x,-u.z,u.y).add(C.target)});
   const boy=()=>{const w=kutu.clientWidth,h=kutu.clientHeight;if(!w||!h)return;R.setSize(w,h,false);K.aspect=w/h;K.updateProjectionMatrix()};
   const ro=new ResizeObserver(boy);ro.observe(kutu);boy();
   K.position.set(...BAK.egik[1]).normalize().multiplyScalar(uzak()).add(C.target);ciz();$('bilgi').remove();
   let gorunur=true;const io=new IntersectionObserver(e=>gorunur=e[0].isIntersecting);io.observe(kutu);
-  R.setAnimationLoop(()=>{if(!gorunur)return;if(hedef){const r=hedef.distanceTo(C.target),v=K.position.clone().sub(C.target).lerp(hedef.clone().sub(C.target),.12);v.setLength(v.length()*.88+r*.12);K.position.copy(C.target).add(v);if(K.position.distanceTo(hedef)<.05)hedef=null}C.update();R.render(S,K)});
+  R.setAnimationLoop(()=>{if(!gorunur)return;if(hedef){const r=hedef.distanceTo(C.target),v=K.position.clone().sub(C.target).lerp(hedef.clone().sub(C.target),.12);v.setLength(v.length()*.88+r*.12);K.position.copy(C.target).add(v);if(K.position.distanceTo(hedef)<.05)hedef=null}C.autoRotate=d.don&&!hedef;C.update();R.render(S,K)});
 }catch(h){console.error(h);const b=$('bilgi');if(b)b.textContent='3B görünüm bu tarayıcıda açılamadı. Render görselleri aşağıda.'}
 }
 </script>
